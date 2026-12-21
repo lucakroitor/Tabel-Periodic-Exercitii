@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: Tabelul periodic</title>
+<style>
+:root{--bg:#0d1626;--panel:#15223a;--line:#27385a;--ink:#e9eff9;--mut:#8b9cb8;--acc:#6cbcff;--ok:#4ade80;--bad:#ff6b6b;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;min-height:100vh;
+ background:radial-gradient(1200px 600px at 50% -200px,#1d3358 0,transparent 70%),var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:26px 14px 44px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,48px);letter-spacing:-.01em;margin:0}
+.head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.deco{display:flex;gap:6px}.deco img{width:34px;border-radius:6px;box-shadow:0 4px 14px #0008}
+.sub{color:var(--mut);margin:4px 0 26px}
+h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:26px 0 12px}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+.mode:hover{border-color:#456; transform:translateY(-1px)}
+.mode b{display:block;font-size:16px;margin-bottom:2px}.mode span{color:var(--mut);font-size:13px}
+.mode:first-child{grid-column:1/-1;background:linear-gradient(135deg,#1b3a66,#15223a)}
+.mode.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 0 24px #6cbcff22}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;color:var(--mut);transition:all .15s}
+.chip:hover{color:var(--ink);border-color:#456}
+.chip.sel{background:var(--acc);color:#07203a;border-color:var(--acc);font-weight:600}
+.go{margin-top:30px;background:var(--acc);color:#07203a;font-weight:700;border:0;border-radius:12px;padding:14px 38px;font-size:18px;cursor:pointer;box-shadow:0 8px 28px #6cbcff33}
+.go:disabled{opacity:.35;cursor:default;box-shadow:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;padding:4px 2px 10px}
+.stat{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}.stat b{color:var(--ink);font-size:16px}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:16px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok));width:0;transition:width .25s}
+.ask{display:flex;gap:6px 18px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px;min-height:150px}
+#prompt{display:contents}
+.ask.ing{grid-column:3/13;grid-row:1/4;align-self:center;flex-direction:column;border:0;background:none;margin:0;min-height:0;text-align:center}
+.ask img{height:120px;border-radius:10px;box-shadow:0 8px 24px #0009}
+.big{font-family:var(--serif);font-size:clamp(34px,6vw,58px);font-weight:700;line-height:1.1}
+.ask.ing .big{font-size:clamp(22px,5vw,60px);color:#fff;text-shadow:0 0 30px #6cbcff66}
+.lbl{color:var(--mut);font-size:14px}.ask.ing .lbl{font-size:clamp(11px,1.6vw,15px)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans input{font:inherit;font-size:20px;padding:9px 13px;border:1px solid var(--line);background:#0d1626;color:var(--ink);border-radius:10px;width:230px;outline:none}
+.ans input:focus{border-color:var(--acc)}
+.ans button,.mc button{font:inherit;border:1px solid var(--line);background:#0d1626;border-radius:10px;padding:9px 15px;cursor:pointer;color:var(--ink)}
+.ans button.p{background:var(--acc);color:#07203a;border-color:var(--acc);font-weight:600}
+.mc{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:8px}.mc button{font-size:18px}
+.fb{min-height:1.5em;font-weight:600}.ask.ing .fb{min-height:1.4em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+#tbl{display:grid;grid-template-columns:repeat(18,1fr);gap:4px;max-width:1050px;margin:0 auto}
+.c{aspect-ratio:5/6;border:1px dashed #2c3f63;border-radius:6px;background:#101c31;overflow:hidden;position:relative}
+.c img{width:100%;display:block}
+.c.f{border:0;background:none}
+.c.pick{cursor:pointer;transition:transform .12s}
+.c.pick:hover{transform:scale(1.12);z-index:2;filter:brightness(1.1);box-shadow:0 6px 18px #000a}
+.c.dim{opacity:.28}
+.c.done:not(.show){outline:3px solid var(--ok);outline-offset:-3px;border-radius:6px}.c.done:not(.show) img{opacity:.5}
+.c.bad{animation:sh .3s;background:#5a2030;outline:3px solid var(--bad);outline-offset:-3px}
+.c.show{outline:3px solid #ffb020;z-index:1;border-radius:6px}
+@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 22px;text-align:center;max-width:620px;margin:30px auto}
+.res .big{font-size:72px;color:var(--acc)}
+.errs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.errs span{background:#3a2233;border-radius:8px;padding:3px 10px;font-size:14px}
+.res button{margin:6px;font:inherit;padding:10px 22px;border-radius:10px;border:1px solid var(--line);background:#0d1626;color:var(--ink);cursor:pointer}
+.res button.p{background:var(--acc);color:#07203a;border-color:var(--acc);font-weight:600}
+.credit{position:fixed;right:16px;bottom:12px;font-family:var(--serif);font-style:italic;font-size:14px;color:var(--mut);opacity:.85}
+.hide{display:none}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin-top:18px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <div class="head"><h1>Tabelul periodic</h1><div class="deco" id="deco"></div></div>
+  <p class="sub">Apasă Începe, sau alege alt joc ori alte elemente.</p>
+  <h2>Joc</h2>
+  <div class="modes" id="modes"></div>
+  <h2>Elemente</h2>
+  <div class="chips" id="cats"></div>
+  <button class="go" id="start" disabled>Începe</button>
+  <div class="credit">Made by Luchita</div>
+</section>
+
+<section id="game" class="hide">
+  <div class="ask" id="ask"><div id="prompt"></div><div class="fb" id="fb"></div></div>
+  <div class="bar">
+    <div class="stat">Element <b id="sIdx">0</b>/<b id="sTot">0</b></div>
+    <div class="stat">Corecte <b id="sOk">0</b> · Greșite <b id="sBad">0</b></div>
+    <div class="stat">Timp <b id="sTime">0:00</b></div>
+    <button class="chip" id="quit">Ieși</button>
+  </div>
+  <div class="prog"><i id="pg"></i></div>
+  <div id="tbl"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section id="end" class="hide"><div class="res" id="res"></div></section>
+</div>
+
+<script>
+// ---------- date ----------
+const RAW="H Hidrogen|He Heliu|Li Litiu|Be Beriliu|B Bor|C Carbon|N Azot|O Oxigen|F Fluor|Ne Neon|Na Sodiu|Mg Magneziu|Al Aluminiu|Si Siliciu|P Fosfor|S Sulf|Cl Clor|Ar Argon|K Potasiu|Ca Calciu|Sc Scandiu|Ti Titan|V Vanadiu|Cr Crom|Mn Mangan|Fe Fier|Co Cobalt|Ni Nichel|Cu Cupru|Zn Zinc|Ga Galiu|Ge Germaniu|As Arsen|Se Seleniu|Br Brom|Kr Kripton|Rb Rubidiu|Sr Stronțiu|Y Ytriu|Zr Zirconiu|Nb Niobiu|Mo Molibden|Tc Technețiu|Ru Ruteniu|Rh Rodiu|Pd Paladiu|Ag Argint|Cd Cadmiu|In Indiu|Sn Staniu|Sb Stibiu|Te Telur|I Iod|Xe Xenon|Cs Cesiu|Ba Bariu|La Lantan|Ce Ceriu|Pr Praseodim|Nd Neodim|Pm Promețiu|Sm Samariu|Eu Europiu|Gd Gadoliniu|Tb Terbiu|Dy Disprosiu|Ho Holmiu|Er Erbiu|Tm Tuliu|Yb Yterbiu|Lu Lutețiu|Hf Hafniu|Ta Tantal|W Wolfram|Re Reniu|Os Osmiu|Ir Iridiu|Pt Platină|Au Aur|Hg Mercur|Tl Taliu|Pb Plumb|Bi Bismut|Po Poloniu|At Astatiniu|Rn Radon|Fr Franciu|Ra Radiu|Ac Actiniu|Th Toriu|Pa Protactiniu|U Uraniu|Np Neptuniu|Pu Plutoniu|Am Americiu|Cm Curiu|Bk Berkeliu|Cf Californiu|Es Einsteiniu|Fm Fermiu|Md Mendeleviu|No Nobeliu|Lr Lawrenciu|Rf Rutherfordiu|Db Dubniu|Sg Seaborgiu|Bh Bohriu|Hs Hasiu|Mt Meitneriu|Ds Darmstadtiu|Rg Roentgeniu|Cn Coperniciu|Nh Nihoniu|Fl Flerovium|Mc Moscoviu|Lv Livermoriu|Ts Tenesiu|Og Oganesson";
+const EL=RAW.split("|").map((s,i)=>{const [sym,name]=s.split(" ");const z=i+1;let r,c;
+  if(z==1){r=1;c=1}else if(z==2){r=1;c=18}
+  else if(z<=4){r=2;c=z-2}else if(z<=10){r=2;c=z+8}
+  else if(z<=12){r=3;c=z-10}else if(z<=18){r=3;c=z}
+  else if(z<=36){r=4;c=z-18}else if(z<=54){r=5;c=z-36}
+  else if(z<=56){r=6;c=z-54}else if(z<=71){r=9;c=z-54}
+  else if(z<=86){r=6;c=z-68}else if(z<=88){r=7;c=z-86}
+  else if(z<=103){r=10;c=z-86}else{r=7;c=z-100}
+  return{z,sym,name,r,c}});
+const NOBLE=[2,10,18,36,54,86,118];
+const CATS=[
+ ["Toate (118)",e=>true],
+ ["Primele 20",e=>e.z<=20],
+ ["Perioadele 1–3",e=>e.r<=3],
+ ["Perioada 4",e=>e.r==4],
+ ["Perioadele 5–7",e=>e.r>=5&&e.r<=7],
+ ["Metale de tranziție",e=>e.r>=4&&e.r<=7&&e.c>=3&&e.c<=12],
+ ["Lantanide",e=>e.r==9],
+ ["Actinide",e=>e.r==10],
+ ["Gaze nobile",e=>NOBLE.includes(e.z)],
+ ["Halogeni",e=>[9,17,35,53,85,117].includes(e.z)],
+ ["Alcaline (grupa 1)",e=>e.c==1&&e.z>1],
+ ["Elemente comune",e=>[1,2,6,7,8,9,11,12,13,14,15,16,17,19,20,26,29,30,47,50,79,80,82].includes(e.z)]
+];
+const MODES=[
+ {id:"placeN",t:"Găsește elementul pe tabel",d:"Tabelul are elementele, dar fără nume. Ți se dă un nume și dai click pe elementul corect. Jocul principal."},
+ {id:"name",t:"Arată elementul, scrie numele",d:"Vezi simbolul și numărul, scrii numele."},
+ {id:"sym",t:"Numele → simbolul",d:"Vezi numele, scrii simbolul (ex. Fe)."},
+ {id:"num",t:"Numărul atomic → simbolul",d:"Vezi numărul atomic, scrii simbolul."},
+ {id:"placeS",t:"Tabel gol: găsește locul după simbol",d:"Vezi simbolul, dai click pe căsuța lui."},
+ {id:"mc",t:"Alegere multiplă",d:"Vezi elementul, alegi numele din 4 variante."}
+];
+const CCOL={noble:"#c3b0f2",halo:"#8fe3ae",alk:"#f59a9a",alke:"#f7c27f",trans:"#8fc5f5",post:"#c9dc9b",meta:"#ebd978",non:"#7fe3d3",lan:"#f6a8d6",act:"#e68fc0"};
+const LEG=[["alk","Alcaline"],["alke","Alcalino-pământoase"],["trans","Tranziție"],["post","Post-tranziție"],["meta","Metaloide"],["non","Nemetale"],["halo","Halogeni"],["noble","Gaze nobile"],["lan","Lantanide"],["act","Actinide"]];
+
+// ---------- utilitare ----------
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const catOf=z=>NOBLE.includes(z)?"noble":[9,17,35,53,85,117].includes(z)?"halo":[3,11,19,37,55,87].includes(z)?"alk":[4,12,20,38,56,88].includes(z)?"alke":(z>=57&&z<=71)?"lan":(z>=89&&z<=103)?"act":[5,14,32,33,51,52].includes(z)?"meta":[1,6,7,8,15,16,34].includes(z)?"non":[13,31,49,50,81,82,83,84,113,114,115,116].includes(z)?"post":"trans";
+const img=e=>{const s=e.sym,fs=s.length==1?50:s.length==2?42:36,c=CCOL[catOf(e.z)];
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><rect x="1" y="1" width="98" height="118" rx="10" fill="${c}"/><rect x="1" y="1" width="98" height="118" rx="10" fill="url(#g)"/><text x="10" y="23" font-family="Georgia,serif" font-size="15" font-weight="600" fill="#0d1626" fill-opacity=".75">${e.z}</text><text x="50" y="80" text-anchor="middle" font-family="Georgia,serif" font-size="${fs}" font-weight="700" fill="#0d1626">${s}</text></svg>`;
+ return `<img alt="${s}" src="data:image/svg+xml,${encodeURIComponent(svg)}">`};
+const show=id=>["home","game","end"].forEach(x=>$(x).classList.toggle("hide",x!=id));
+
+// ---------- ecran start ----------
+let mode=null,cat=null;
+MODES.forEach(m=>{const b=document.createElement("button");b.className="mode";b.innerHTML=`<b>${m.t}</b><span>${m.d}</span>`;
+ b.onclick=()=>{mode=m.id;[...$("modes").children].forEach(x=>x.classList.toggle("sel",x===b));chk()};$("modes").append(b)});
+CATS.forEach((c,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=c[0];
+ b.onclick=()=>{cat=i;[...$("cats").children].forEach(x=>x.classList.toggle("sel",x===b));chk()};$("cats").append(b)});
+const chk=()=>$("start").disabled=!(mode&&cat!==null);
+$("deco").innerHTML=[1,6,8,26,79].map(z=>img(EL[z-1])).join("");
+$("modes").children[0].click();$("cats").children[0].click();
+$("start").onclick=()=>begin(EL.filter(CATS[cat][1]));
+$("quit").onclick=()=>{clearInterval(tm);show("home")};
+$("legend").innerHTML=LEG.map(([k,n])=>`<span><i style="background:${CCOL[k]}"></i>${n}</span>`).join("");
+
+// ---------- joc ----------
+let pool,idx,ok,bad,wrong,secs,tm,cur,tries,locked;
+function buildTable(){
+  const t=$("tbl");$("game").insertBefore($("ask"),t);t.innerHTML="";
+  EL.forEach(e=>{const d=document.createElement("div");d.className="c";d.id="c"+e.z;d.style.gridRow=e.r;d.style.gridColumn=e.c;
+    d.onclick=()=>clickCell(e);t.append(d)});
+}
+function fill(e,cls){const d=$("c"+e.z);d.innerHTML=img(e);d.classList.add("f");if(cls)d.classList.add(cls);if(cls!="dim")d.classList.add("done")}
+function pre(e,cls){const d=$("c"+e.z);d.innerHTML=img(e);d.classList.add("f");if(cls)d.classList.add(cls)}
+function begin(list){
+  pool=shuf(list);idx=0;ok=0;bad=0;wrong=[];secs=0;
+  show("game");buildTable();
+  const isPlace=mode.startsWith("place");
+  const ask=$("ask");ask.classList.toggle("ing",isPlace);
+  if(isPlace)$("tbl").append(ask);else $("game").insertBefore(ask,$("tbl"));
+  if(isPlace)EL.forEach(e=>{const inP=pool.includes(e);if(mode=="placeN"||!inP)pre(e,inP?"":"dim");if(inP)$("c"+e.z).classList.add("pick")});
+  clearInterval(tm);tm=setInterval(()=>{secs++;$("sTime").textContent=fmt(secs)},1000);
+  $("sTot").textContent=pool.length;next();
+}
+function stats(){$("sIdx").textContent=Math.min(idx+1,pool.length);$("sOk").textContent=ok;$("sBad").textContent=bad;$("pg").style.width=(idx/pool.length*100)+"%"}
+function setFb(t,c){$("fb").textContent=t;$("fb").className="fb "+(c||"")}
+function next(){
+  stats();locked=false;tries=0;
+  if(idx>=pool.length)return finish();
+  cur=pool[idx];const a=$("prompt");setFb("");
+  if(mode=="name"){a.innerHTML=`${img(cur)}<div class="ans"><div class="lbl">Cum se numește acest element?</div><input id="in" autocomplete="off" placeholder="Numele elementului"><button class="p" id="ok">Verifică</button><button id="sk">Nu știu</button></div>`;wireInput(cur.name)}
+  else if(mode=="sym"){a.innerHTML=`<div><div class="lbl">Care este simbolul pentru</div><div class="big">${cur.name}</div></div><div class="ans"><input id="in" autocomplete="off" placeholder="Simbol"><button class="p" id="ok">Verifică</button><button id="sk">Nu știu</button></div>`;wireInput(cur.sym)}
+  else if(mode=="num"){a.innerHTML=`<div><div class="lbl">Număr atomic</div><div class="big">${cur.z}</div></div><div class="ans"><input id="in" autocomplete="off" placeholder="Simbol"><button class="p" id="ok">Verifică</button><button id="sk">Nu știu</button></div>`;wireInput(cur.sym)}
+  else if(mode=="placeN"){a.innerHTML=`<div><div class="lbl">Click pe locul elementului</div><div class="big">${cur.name}</div></div>`}
+  else if(mode=="placeS"){a.innerHTML=`<div><div class="lbl">Click pe locul elementului</div><div class="big">${cur.sym}</div></div>`}
+  else{const opts=shuf([cur,...shuf(EL.filter(e=>e!==cur)).slice(0,3)]);
+    a.innerHTML=`${img(cur)}<div><div class="lbl">Alege numele corect</div><div class="mc">${opts.map(o=>`<button data-z="${o.z}">${o.name}</button>`).join("")}</div></div>`;
+    a.querySelectorAll(".mc button").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;
+      const good=+b.dataset.z==cur.z;a.querySelectorAll(".mc button").forEach(x=>{if(+x.dataset.z==cur.z)x.style.background="#1e6b45";});
+      if(!good)b.style.background="#7a2b2b";resolve(good,cur.name)})}
+  const i=$("in");if(i)i.focus();
+}
+function wireInput(ans){
+  const check=()=>{if(locked)return;locked=true;resolve(norm($("in").value)==norm(ans),ans)};
+  $("ok").onclick=check;$("in").onkeydown=e=>{if(e.key=="Enter")check()};
+  $("sk").onclick=()=>{if(locked)return;locked=true;resolve(false,ans)};
+}
+function resolve(good,ans){
+  if(good){ok++;setFb("Corect!","ok")}else{bad++;wrong.push(cur);setFb("Răspuns corect: "+ans,"bad")}
+  fill(cur,good?"":"show");idx++;stats();
+  setTimeout(()=>{if(!good)$("c"+cur.z).classList.remove("show");next()},good?450:1400);
+}
+function clickCell(e){
+  if(!mode.startsWith("place")||locked||idx>=pool.length||!pool.includes(e)||$("c"+e.z).classList.contains("done"))return;
+  if(e===cur){locked=true;tries++;if(tries==1){ok++;setFb("Corect!","ok")}else{bad++;wrong.push(cur);setFb("Corect, dar nu din prima.","bad")}
+    fill(cur);idx++;stats();setTimeout(next,400)}
+  else{tries++;const d=$("c"+e.z);d.classList.add("bad");setTimeout(()=>d.classList.remove("bad"),400);setFb("Nu aici. Mai încearcă.","bad");
+    if(tries>=3){locked=true;bad++;wrong.push(cur);setFb("Aici era "+cur.name+".","bad");fill(cur,"show");idx++;stats();
+      setTimeout(()=>{$("c"+cur.z).classList.remove("show");next()},1500)}}
+}
+function finish(){
+  clearInterval(tm);const pct=Math.round(ok/pool.length*100);
+  $("res").innerHTML=`<div class="lbl">Rezultat</div><div class="big">${pct}%</div><p>${ok} din ${pool.length} corecte, în ${fmt(secs)}.</p>
+  ${wrong.length?`<div class="lbl">De repetat:</div><div class="errs">${wrong.map(e=>`<span>${e.sym} – ${e.name}</span>`).join("")}</div>`:`<p>Nicio greșeală. Foarte bine!</p>`}
+  ${wrong.length?`<button class="p" id="rr">Repetă greșelile</button>`:""}<button id="ra">Joacă din nou</button><button id="rh">Meniu</button>`;
+  show("end");const w=wrong.slice();
+  if($("rr"))$("rr").onclick=()=>begin(w);$("ra").onclick=()=>begin(EL.filter(CATS[cat][1]));$("rh").onclick=()=>show("home");
+}
+</script>
+</body>
+</html>
